@@ -1,3 +1,4 @@
+
 name: API Automation Tests
 
 on:
@@ -24,3 +25,15 @@ jobs:
 
       - name: Run API tests
         run: mvn clean test
+
+      - name: Generate Allure Report
+        if: always()
+        run: mvn io.qameta.allure:allure-maven:2.15.0:report
+
+      - name: Upload Allure Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-report
+          path: target/site/allure-maven-plugin/
+          if-no-files-found: warn
