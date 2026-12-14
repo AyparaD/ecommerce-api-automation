@@ -1,0 +1,7 @@
+﻿target/
+.idea/
+*.iml
+.allure/
+allure-results/
+.DS_Store
+Thumbs.db
