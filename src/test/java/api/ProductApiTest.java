@@ -5,17 +5,14 @@ import org.testng.annotations.Test;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.*;
 
-import io.qameta.allure.testng.AllureTestNg;
-import org.testng.annotations.Listeners;
 
-@Listeners({AllureTestNg.class})
-public class ProductApiTest {
+
+public class ProductApiTest extends BaseTest{
 
     @Test
     public void getProductsTest() {
 
         given()
-                .baseUri("https://dummyjson.com")
 
                 .when()
                 .get("/products")
@@ -33,7 +30,6 @@ public class ProductApiTest {
     public void getNonExistingProductTest() {
 
         given()
-                .baseUri("https://dummyjson.com")
 
                 .when()
                 .get("/products/99999")
@@ -47,7 +43,6 @@ public class ProductApiTest {
     public void getSingleProductTest() {
 
         given()
-                .baseUri("https://dummyjson.com")
 
                 .when()
                 .get("/products/1")
@@ -64,7 +59,7 @@ public class ProductApiTest {
     public void createProductTest() {
 
         given()
-                .baseUri("https://dummyjson.com")
+
                 .header("Content-Type", "application/json")
                 .body("{"
                         + "\"title\":\"QA Automation Product\","
@@ -86,7 +81,6 @@ public class ProductApiTest {
     public void updateProductTest() {
 
         given()
-                .baseUri("https://dummyjson.com")
                 .header("Content-Type", "application/json")
                 .body("{"
                         + "\"title\":\"Updated QA Product\","
@@ -108,7 +102,6 @@ public class ProductApiTest {
     public void patchProductTest() {
 
         given()
-                .baseUri("https://dummyjson.com")
                 .header("Content-Type", "application/json")
                 .body("{\"price\":2500}")
 
@@ -125,7 +118,6 @@ public class ProductApiTest {
     public void deleteProductTest() {
 
         given()
-                .baseUri("https://dummyjson.com")
 
                 .when()
                 .delete("/products/1")
@@ -139,7 +131,6 @@ public class ProductApiTest {
     public void getInvalidProductIdTest() {
 
         given()
-                .baseUri("https://dummyjson.com")
 
                 .when()
                 .get("/products/abc")
@@ -152,7 +143,6 @@ public class ProductApiTest {
     public void getInvalidEndpointTest() {
 
         given()
-                .baseUri("https://dummyjson.com")
 
                 .when()
                 .get("/invalid-endpoint")
@@ -165,7 +155,6 @@ public class ProductApiTest {
     public void createProductWithEmptyBodyTest() {
 
         given()
-                .baseUri("https://dummyjson.com")
                 .header("Content-Type", "application/json")
                 .body("{}")
 
@@ -175,105 +164,5 @@ public class ProductApiTest {
                 .then()
                 .statusCode(201);
     }
-
-
-    @Test
-    public void validLoginTest() {
-
-        given()
-                .baseUri("https://dummyjson.com")
-                .contentType("application/json")
-                .body("{"
-                        + "\"username\":\"emilys\","
-                        + "\"password\":\"emilyspass\""
-                        + "}")
-
-                .when()
-                .post("/auth/login")
-
-                .then()
-                .statusCode(200)
-                .body("accessToken", notNullValue())
-                .body("username", equalTo("emilys"));
-    }
-
-    @Test
-    public void invalidLoginTest() {
-
-        given()
-                .baseUri("https://dummyjson.com")
-                .contentType("application/json")
-                .body("{"
-                        + "\"username\":\"emilys\","
-                        + "\"password\":\"wrongpassword\""
-                        + "}")
-
-                .when()
-                .post("/auth/login")
-
-                .then()
-                .statusCode(400);
-    }
-
-    @Test
-    public void loginWithoutPasswordTest() {
-
-        given()
-                .baseUri("https://dummyjson.com")
-                .contentType("application/json")
-                .body("{\"username\":\"emilys\"}")
-
-                .when()
-                .post("/auth/login")
-
-                .then()
-                .statusCode(400);
-    }
-
-    @Test
-    public void getUserWithValidTokenTest() {
-
-        String token =
-                given()
-                        .baseUri("https://dummyjson.com")
-                        .contentType("application/json")
-                        .body("{"
-                                + "\"username\":\"emilys\","
-                                + "\"password\":\"emilyspass\""
-                                + "}")
-
-                        .when()
-                        .post("/auth/login")
-
-                        .then()
-                        .statusCode(200)
-                        .extract()
-                        .path("accessToken");
-
-        given()
-                .baseUri("https://dummyjson.com")
-                .header("Authorization", "Bearer " + token)
-
-                .when()
-                .get("/auth/me")
-
-                .then()
-                .statusCode(200)
-                .body("username", equalTo("emilys"));
-    }
-
-    @Test
-    public void getUserWithoutTokenTest() {
-
-        given()
-                .baseUri("https://dummyjson.com")
-
-                .when()
-                .get("/auth/me")
-
-                .then()
-                .statusCode(401);
-    }
-
 }
 
